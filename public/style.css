@@ -1,0 +1,101 @@
+
+body {
+    margin: 0;
+    background: #121820;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: #1e293b;
+    padding: 20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+header h1 {
+    color: #4ade80;
+    font-size: 24px;
+    margin: 0;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-right: 20px;
+}
+
+nav a:hover {
+    color: #4ade80;
+}
+
+main {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+section {
+    margin-top: 35px;
+}
+
+.dashboard {
+    display: flex;
+    gap: 20px;
+}
+
+.card {
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 10px;
+    flex: 1;
+}
+
+.card h3 {
+    color: #94a3b8;
+    font-size: 16px;
+}
+
+.balance {
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.player {
+    background: #1e293b;
+    padding: 15px 20px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.player h3 {
+    margin-bottom: 5px;
+}
+
+.player p {
+    margin-top: 5px;
+}
+
+.positive {
+    color: #4ade80;
+}
+
+.negative {
+    color: #f87171;
+}
+
+@media (max-width: 600px) {
+    header {
+        padding: 20px;
+    }
+
+    .dashboard {
+        flex-direction: column;
+    }
+}
