@@ -1,6 +1,6 @@
 # NFL Stock Exchange
 
-## [Live Website](https://nfl-stock-exchange.onrender.com/) | [Demo Video](YOUR_VIDEO_URL_HERE)
+## [Live Website](https://nfl-stock-exchange.onrender.com/) | [Demo Video](https://www.youtube.com/watch?v=iFxfEZxIfe0)
 
 A virtual NFL stock market powered by real NFL player statistics.
 
