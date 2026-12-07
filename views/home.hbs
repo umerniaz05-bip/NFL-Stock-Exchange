@@ -28,6 +28,8 @@
         <h2>Welcome to the Market</h2>
         <p>Invest in NFL players. Build your portfolio.</p>
 
+        {{> data_source}}
+
         <section id="portfolio">
             <h2>Your Dashboard</h2>
 
@@ -100,7 +102,7 @@
                     data-change="{{change_percent}}"
                 >
                     <div>
-                        <h3>{{name}}</h3>
+                        <h3><a class="player-link" href="/player/{{id}}">{{name}}</a></h3>
                         <p>{{team}} | {{position}}</p>
                     </div>
 

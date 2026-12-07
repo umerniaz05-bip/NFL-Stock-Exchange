@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{player.name}} - NFL Stock Exchange</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header>
+        <h1>NFL Stock Exchange</h1>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/#market">Market</a>
+            <a href="/portfolio">Portfolio</a>
+            <a href="/history">History</a>
+        </nav>
+    </header>
+
+    <main>
+        <div class="player">
+            <div>
+                <h2>{{player.name}}</h2>
+                <p>{{player.team}} | {{player.position}}</p>
+            </div>
+
+            <div>
+                <h3>${{priceText}}</h3>
+                {{#if positive}}
+                    <p class="positive">{{changeText}} last week</p>
+                {{else}}
+                    <p class="negative">{{changeText}} last week</p>
+                {{/if}}
+
+                <form action="/buy/{{player.id}}" method="POST">
+                    <input type="number" name="shares" min="1" value="1" required>
+                    <button type="submit">Buy</button>
+                </form>
+            </div>
+        </div>
+
+        {{> data_source}}
+
+        <section class="chart-section">
+            <h2>Stock Price History</h2>
+            {{#if weeks.length}}
+            <div class="chart-container">
+                <canvas id="weeklyChart" data-label="Stock Price"></canvas>
+            </div>
+            {{else}}
+            <p>No price history yet. Run the weekly market update to build it.</p>
+            {{/if}}
+        </section>
+
+        <section>
+            <h2>Weekly Performance</h2>
+            {{#each weeks}}
+            <div class="player">
+                <div>
+                    <h3>{{label}}</h3>
+                    <p>{{result}}</p>
+                    <p>Performance points: {{points}}</p>
+                </div>
+                <div>
+                    <h3>${{priceText}}</h3>
+                    {{#if positive}}
+                        <p class="positive">{{changeText}}</p>
+                    {{else}}
+                        <p class="negative">{{changeText}}</p>
+                    {{/if}}
+                </div>
+            </div>
+            {{/each}}
+        </section>
+    </main>
+
+<script id="weekly-data" type="application/json">{{{chartData}}}</script>
+<script src="/js/chart.umd.js"></script>
+<script src="/js/history-chart.js"></script>
+</body>
+</html>

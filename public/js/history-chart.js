@@ -10,7 +10,8 @@ if (chartElement && dataElement) {
         data: {
             labels: weeklyData.map(week => week.label),
             datasets: [{
-                label: "Portfolio Value",
+                // Reused by the player page: <canvas data-label="Stock Price">
+                label: chartElement.dataset.label || "Portfolio Value",
                 data: weeklyData.map(week => week.value),
                 borderColor: "#4ade80",
                 backgroundColor: "rgba(74, 222, 128, 0.1)",

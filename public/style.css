@@ -268,3 +268,36 @@ section {
     }
 }
 
+
+
+/* Real-data source notice and player links */
+
+.data-source {
+    background: #1e293b;
+    border-left: 4px solid #4ade80;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 20px 0;
+    font-size: 14px;
+}
+
+.data-source p {
+    margin: 4px 0;
+}
+
+.data-source a,
+.player-link {
+    color: #4ade80;
+}
+
+.player-link {
+    text-decoration: none;
+}
+
+.player-link:hover {
+    text-decoration: underline;
+}
+
+.data-note {
+    color: #94a3b8;
+}

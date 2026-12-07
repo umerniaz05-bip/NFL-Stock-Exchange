@@ -1,0 +1,20 @@
+<div class="data-source">
+    {{#if marketInfo}}
+    <p>
+        <strong>Real NFL stats:</strong>
+        <a href="https://github.com/nflverse/nflverse-data/releases/tag/stats_player" target="_blank" rel="noopener">nflverse weekly player stats</a>,
+        through Week {{marketInfo.week}} of {{marketInfo.season}}
+        (source updated {{marketInfo.sourceUpdated}}; prices updated {{marketInfo.applied}}).
+    </p>
+    {{else}}
+    <p>
+        <strong>Real NFL stats:</strong> not applied yet. Prices will update from
+        <a href="https://github.com/nflverse/nflverse-data/releases/tag/stats_player" target="_blank" rel="noopener">nflverse weekly player stats</a>
+        after the first market update.
+    </p>
+    {{/if}}
+    <p class="data-note">
+        NFL performance statistics are real. Stock prices are simulated by our
+        pricing formula and are not real money or real market values.
+    </p>
+</div>

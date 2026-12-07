@@ -1,5 +1,7 @@
 
+const path = require("path");
 const express = require("express");
+const hbs = require("hbs");
 const supabase = require("./database");
 
 const app = express();
@@ -7,6 +9,7 @@ const PORT = process.env.PORT || 3000;
 
 // Express setup
 app.set("view engine", "hbs");
+hbs.registerPartials(path.join(__dirname, "views", "partials"));
 app.use(express.static("public"));
 app.use(express.urlencoded({ extended: true }));
 
@@ -26,6 +29,71 @@ function formatSignedMoney(amount) {
     return (Number(amount) < 0 ? "-" : "+") + "$" +
         formatMoney(Math.abs(Number(amount)));
 }
+
+// Safely embed JSON inside a <script> tag
+function safeJson(value) {
+    return JSON.stringify(value)
+        .replace(/</g, "\\u003c")
+        .replace(/>/g, "\\u003e")
+        .replace(/&/g, "\\u0026");
+}
+
+// True when a table hasn't been created yet (before the SQL migration runs)
+function isMissingTable(error) {
+    return error && (error.code === "PGRST205" || error.code === "42P01");
+}
+
+function formatDate(value) {
+    return new Date(value).toLocaleDateString("en-US", {
+        year: "numeric", month: "short", day: "numeric", timeZone: "UTC"
+    });
+}
+
+// Latest real-stats market update (shown as "Source / last update")
+async function getMarketInfo() {
+    const { data, error } = await supabase
+        .from("market_updates")
+        .select("season, week, source, source_updated_at, applied_at")
+        .order("season", { ascending: false })
+        .order("week", { ascending: false })
+        .limit(1);
+
+    if (error) {
+        if (!isMissingTable(error)) console.error("Market info error:", error.message);
+        return null;
+    }
+    if (!data.length) return null;
+
+    const u = data[0];
+    return {
+        season: u.season,
+        week: u.week,
+        source: u.source,
+        sourceUpdated: u.source_updated_at ? formatDate(u.source_updated_at) : "unknown",
+        applied: formatDate(u.applied_at)
+    };
+}
+
+// One readable line of a player's real stats for a week
+function statLine(position, s) {
+    if (!s) return "";
+    const rushing = `${s.carries} car, ${s.rushing_yards} rush yds, ${s.rushing_tds} TD`;
+    const receiving = `${s.receptions}/${s.targets} rec, ${s.receiving_yards} yds, ${s.receiving_tds} TD`;
+
+    if (position === "QB") {
+        return `${s.completions}/${s.attempts}, ${s.passing_yards} pass yds, ` +
+            `${s.passing_tds} TD, ${s.passing_interceptions} INT; ${rushing}`;
+    }
+    if (position === "RB") return `${rushing}; ${receiving}`;
+    return receiving;
+}
+
+const STATUS_TEXT = {
+    start: "Starting price",
+    bye: "Bye week",
+    no_stats: "No stats (injured, inactive or did not play)",
+    unmatched: "Not matched to NFL data"
+};
 
 // Homepage - load players and balance from Supabase
 app.get("/", async (req, res) => {
@@ -84,6 +152,7 @@ const weeklyReturn = (weeklyProfit / 10000) * 100;
         }
 
         res.render("home", {
+            marketInfo: await getMarketInfo(),
             players: marketPlayers,
             balance: formatMoney(user.balance),
             error: errorMessage,
@@ -281,11 +350,68 @@ app.get("/history", async (req, res) => {
 
 res.render("history", {
     results,
-    chartData: JSON.stringify(chartData)
-        .replace(/</g, "\\u003c")
-        .replace(/>/g, "\\u003e")
-        .replace(/&/g, "\\u0026")
+    chartData: safeJson(chartData)
 });
+});
+
+// Player detail page - real weekly stats and simulated price history
+app.get("/player/:id", async (req, res) => {
+    const playerId = Number(req.params.id);
+
+    if (!Number.isSafeInteger(playerId) || playerId < 1) {
+        return res.status(404).send("Player not found");
+    }
+
+    try {
+        const { data: player, error: playerError } = await supabase
+            .from("players")
+            .select("id, name, team, position, price, change_percent")
+            .eq("id", playerId)
+            .maybeSingle();
+
+        if (playerError) throw playerError;
+        if (!player) return res.status(404).send("Player not found");
+
+        const { data: history, error: historyError } = await supabase
+            .from("price_history")
+            .select("season, week, price, change_percent, status, points, stats")
+            .eq("player_id", playerId)
+            .order("season")
+            .order("week");
+
+        if (historyError && !isMissingTable(historyError)) throw historyError;
+
+        const weeks = (history || []).map(h => {
+            const change = Number(h.change_percent);
+            return {
+                label: h.week === 0 ? `Start - ${h.season}` : `Week ${h.week} - ${h.season}`,
+                price: Number(h.price),
+                priceText: formatMoney(h.price),
+                changeText: (change >= 0 ? "+" : "") + change.toFixed(1) + "%",
+                positive: change >= 0,
+                points: h.points === null ? "-" : Number(h.points).toFixed(1),
+                result: h.status === "played"
+                    ? `vs ${h.stats.opponent_team}: ${statLine(player.position, h.stats)}`
+                    : STATUS_TEXT[h.status] || h.status
+            };
+        });
+
+        const change = Number(player.change_percent);
+
+        res.render("player", {
+            player,
+            priceText: formatMoney(player.price),
+            changeText: (change >= 0 ? "+" : "") + change.toFixed(1) + "%",
+            positive: change >= 0,
+            weeks: [...weeks].reverse(),          // newest first in the table
+            chartData: safeJson(weeks.map(w => ({ label: w.label, value: w.price }))),
+            marketInfo: await getMarketInfo()
+        });
+
+    } catch (error) {
+        console.error("Player page error:", error.message);
+        res.status(500).send("Unable to load player");
+    }
 });
 
 app.listen(PORT, () => {

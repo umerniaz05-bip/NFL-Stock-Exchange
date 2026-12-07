@@ -6,7 +6,10 @@
   "scripts": {
     "start": "node app.js",
     "dev": "nodemon app.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test test/*.test.js",
+    "test:live": "node --test test/live/*.test.js",
+    "market:match": "node scripts/match-players.js",
+    "market:update": "node scripts/update-market.js"
   },
   "repository": {
     "type": "git",
