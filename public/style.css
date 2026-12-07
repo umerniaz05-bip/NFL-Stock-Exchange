@@ -301,3 +301,66 @@ section {
 .data-note {
     color: #94a3b8;
 }
+
+
+/* User accounts */
+
+.nav-user {
+    color: #94a3b8;
+    margin-right: 12px;
+}
+
+.logout-form {
+    display: inline;
+}
+
+.logout-form button {
+    background: none;
+    border: 1px solid #475569;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.logout-form button:hover {
+    border-color: #4ade80;
+    color: #4ade80;
+}
+
+.auth-card {
+    background: #1e293b;
+    border-radius: 10px;
+    padding: 20px;
+    max-width: 420px;
+}
+
+.auth-card a {
+    color: #4ade80;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.auth-form input {
+    padding: 10px;
+    border: 1px solid #475569;
+    border-radius: 5px;
+    background: #121820;
+    color: white;
+    font-size: 16px;
+}
+
+.auth-form button {
+    margin-top: 10px;
+    background: #4ade80;
+    color: #121820;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+}

@@ -3,6 +3,7 @@ const path = require("path");
 const express = require("express");
 const hbs = require("hbs");
 const supabase = require("./database");
+const auth = require("./lib/auth");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -13,8 +14,12 @@ hbs.registerPartials(path.join(__dirname, "views", "partials"));
 app.use(express.static("public"));
 app.use(express.urlencoded({ extended: true }));
 
-// Demo user (we'll add separate accounts later)
-const USER_ID = 1;
+// User accounts (see lib/auth.js)
+app.set("trust proxy", 1);          // Render terminates HTTPS in front of the app
+app.use(auth.sessionMiddleware());
+app.use(auth.loadUser);
+app.use(auth.router);
+const requireLogin = auth.requireLogin;
 
 // Format dollar amounts
 function formatMoney(amount) {
@@ -103,17 +108,21 @@ app.get("/", async (req, res) => {
             .select("*")
             .order("id");
 
-        const { data: user, error: userError } = await supabase
-            .from("users")
-            .select("balance")
-            .eq("id", USER_ID)
-            .single();
+        // Logged-out visitors can browse the market; only users see a dashboard
+        let user = null, userError = null, holdingsData = [], holdingsError = null;
 
+        if (req.user) {
+            ({ data: user, error: userError } = await supabase
+                .from("users")
+                .select("balance")
+                .eq("id", req.user.id)
+                .single());
 
-            const { data: holdingsData, error: holdingsError } = await supabase
+            ({ data: holdingsData, error: holdingsError } = await supabase
                 .from("holdings")
                 .select("shares, players(price)")
-                .eq("user_id", USER_ID);
+                .eq("user_id", req.user.id));
+        }
 
 
         
@@ -126,7 +135,7 @@ const investedValue = holdingsData.reduce((total, holding) => {
         Number(holding.players.price) * holding.shares;
 }, 0);
 
-const portfolioValue = Number(user.balance) + investedValue;
+const portfolioValue = user ? Number(user.balance) + investedValue : 10000;
 // Round to cents so floating-point noise doesn't show as a tiny loss
 const weeklyProfit = Math.round((portfolioValue - 10000) * 100) / 100;
 const weeklyReturn = (weeklyProfit / 10000) * 100;
@@ -154,7 +163,7 @@ const weeklyReturn = (weeklyProfit / 10000) * 100;
         res.render("home", {
             marketInfo: await getMarketInfo(),
             players: marketPlayers,
-            balance: formatMoney(user.balance),
+            balance: user ? formatMoney(user.balance) : null,
             error: errorMessage,
             weeklyReturn: weeklyReturn.toFixed(2),
             weeklyProfit: formatMoney(weeklyProfit),
@@ -170,7 +179,7 @@ const weeklyReturn = (weeklyProfit / 10000) * 100;
 });
 
 // Buy shares
-app.post("/buy/:id", async (req, res) => {
+app.post("/buy/:id", requireLogin, async (req, res) => {
     const playerId = Number(req.params.id);
     const shares = Number(req.body?.shares);
 
@@ -185,7 +194,9 @@ app.post("/buy/:id", async (req, res) => {
     }
 
     try {
+        // The user comes from the signed session, never from the form
         const { error } = await supabase.rpc("trade_player", {
+            p_auth_user_id: req.user.authUserId,
             p_player_id: playerId,
             p_shares: shares,
             p_action: "buy"
@@ -209,18 +220,18 @@ app.post("/buy/:id", async (req, res) => {
 });
 
 // Portfolio page - load saved investments from Supabase
-app.get("/portfolio", async (req, res) => {
+app.get("/portfolio", requireLogin, async (req, res) => {
     try {
         const { data: user, error: userError } = await supabase
             .from("users")
             .select("balance")
-            .eq("id", USER_ID)
+            .eq("id", req.user.id)
             .single();
 
         const { data: holdingsData, error: holdingsError } = await supabase
             .from("holdings")
             .select("shares, player_id, players(id, name, team, position, price)")
-            .eq("user_id", USER_ID);
+            .eq("user_id", req.user.id);
 
         if (userError || holdingsError) {
             throw userError || holdingsError;
@@ -278,7 +289,7 @@ app.get("/portfolio", async (req, res) => {
 });
 
 // Sell shares
-app.post("/sell/:id", async (req, res) => {
+app.post("/sell/:id", requireLogin, async (req, res) => {
     const playerId = Number(req.params.id);
     const shares = Number(req.body?.shares);
 
@@ -293,7 +304,9 @@ app.post("/sell/:id", async (req, res) => {
     }
 
     try {
+        // The user comes from the signed session, never from the form
         const { error } = await supabase.rpc("trade_player", {
+            p_auth_user_id: req.user.authUserId,
             p_player_id: playerId,
             p_shares: shares,
             p_action: "sell"
@@ -318,11 +331,11 @@ app.post("/sell/:id", async (req, res) => {
 
 // Start the server
 
-app.get("/history", async (req, res) => {
+app.get("/history", requireLogin, async (req, res) => {
     const { data, error } = await supabase
         .from("weekly_results")
         .select("*")
-        .eq("user_id", USER_ID)
+        .eq("user_id", req.user.id)
         .order("season", { ascending: false })
         .order("week_number", { ascending: false });
 
@@ -414,6 +427,11 @@ app.get("/player/:id", async (req, res) => {
     }
 });
 
-app.listen(PORT, () => {
-    console.log(`NFL Stock Exchange running on port ${PORT}`);
-});
+// Start the server (skipped when tests load the app)
+if (require.main === module) {
+    app.listen(PORT, () => {
+        console.log(`NFL Stock Exchange running on port ${PORT}`);
+    });
+}
+
+module.exports = app;

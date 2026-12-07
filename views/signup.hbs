@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create your account - NFL Stock Exchange</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    {{> header}}
+
+    <main>
+        <section class="auth-card">
+            <h2>Create your account</h2>
+
+            {{#if error}}
+            <div class="error-message">{{error}}</div>
+            {{/if}}
+
+            <form action="/signup" method="POST" class="auth-form">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" value="{{email}}" autocomplete="email" required>
+
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+
+                <button type="submit">Create your account</button>
+            </form>
+
+            <p>Already have an account? <a href="/login">Log in</a></p>
+        </section>
+    </main>
+</body>
+</html>

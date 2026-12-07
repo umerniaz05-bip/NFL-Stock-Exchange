@@ -8,15 +8,7 @@
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-    <header>
-        <h1>NFL Stock Exchange</h1>
-        <nav>
-            <a href="/">Home</a>
-            <a href="#market">Market</a>
-            <a href="/portfolio">Portfolio</a>
-            <a href="/history">History</a>
-        </nav>
-    </header>
+    {{> header}}
 
     <main>
         {{#if error}}
@@ -30,6 +22,7 @@
 
         {{> data_source}}
 
+        {{#if currentUser}}
         <section id="portfolio">
             <h2>Your Dashboard</h2>
 
@@ -52,6 +45,12 @@
                 </div>
             </div>
         </section>
+        {{else}}
+        <section class="auth-card">
+            <h2>Start trading</h2>
+            <p><a href="/signup">Sign up</a> to get $10,000 in virtual money, or <a href="/login">log in</a> to your portfolio.</p>
+        </section>
+        {{/if}}
 
         <section id="market">
             <h2>Player Market</h2>
@@ -115,6 +114,7 @@
                             <p class="negative">{{changeText}}</p>
                         {{/if}}
 
+                        {{#if @root.currentUser}}
                         <form action="/buy/{{id}}" method="POST">
                             <input
                                 type="number"
@@ -125,6 +125,9 @@
                             >
                             <button type="submit">Buy</button>
                         </form>
+                        {{else}}
+                        <a class="player-link" href="/login">Log in to buy</a>
+                        {{/if}}
                     </div>
                 </div>
                 {{/each}}

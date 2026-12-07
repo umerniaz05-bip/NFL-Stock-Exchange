@@ -7,15 +7,7 @@
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-    <header>
-        <h1>NFL Stock Exchange</h1>
-        <nav>
-            <a href="/">Home</a>
-            <a href="/#market">Market</a>
-            <a href="/portfolio">Portfolio</a>
-            <a href="/history">History</a>
-        </nav>
-    </header>
+    {{> header}}
 
     <main>
         <div class="player">
@@ -32,10 +24,14 @@
                     <p class="negative">{{changeText}} last week</p>
                 {{/if}}
 
+                {{#if currentUser}}
                 <form action="/buy/{{player.id}}" method="POST">
                     <input type="number" name="shares" min="1" value="1" required>
                     <button type="submit">Buy</button>
                 </form>
+                {{else}}
+                <a class="player-link" href="/login">Log in to buy</a>
+                {{/if}}
             </div>
         </div>
 
