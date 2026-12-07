@@ -21,6 +21,12 @@ function formatMoney(amount) {
     });
 }
 
+// Format profit/loss with its sign first, e.g. +$7.60 or -$125.00
+function formatSignedMoney(amount) {
+    return (Number(amount) < 0 ? "-" : "+") + "$" +
+        formatMoney(Math.abs(Number(amount)));
+}
+
 // Homepage - load players and balance from Supabase
 app.get("/", async (req, res) => {
     try {
@@ -35,9 +41,28 @@ app.get("/", async (req, res) => {
             .eq("id", USER_ID)
             .single();
 
-        if (playersError || userError) {
-            throw playersError || userError;
-        }
+
+            const { data: holdingsData, error: holdingsError } = await supabase
+                .from("holdings")
+                .select("shares, players(price)")
+                .eq("user_id", USER_ID);
+
+
+        
+if (playersError || userError || holdingsError) {
+    throw playersError || userError || holdingsError;
+}
+
+const investedValue = holdingsData.reduce((total, holding) => {
+    return total +
+        Number(holding.players.price) * holding.shares;
+}, 0);
+
+const portfolioValue = Number(user.balance) + investedValue;
+// Round to cents so floating-point noise doesn't show as a tiny loss
+const weeklyProfit = Math.round((portfolioValue - 10000) * 100) / 100;
+const weeklyReturn = (weeklyProfit / 10000) * 100;
+
 
         const marketPlayers = players.map(player => ({
             ...player,
@@ -61,7 +86,12 @@ app.get("/", async (req, res) => {
         res.render("home", {
             players: marketPlayers,
             balance: formatMoney(user.balance),
-            error: errorMessage
+            error: errorMessage,
+            weeklyReturn: weeklyReturn.toFixed(2),
+            weeklyProfit: formatMoney(weeklyProfit),
+            returnPositive: weeklyProfit >= 0,
+            weeklyLoss: formatMoney(Math.abs(weeklyProfit))
+
         });
 
     } catch (error) {
@@ -73,7 +103,7 @@ app.get("/", async (req, res) => {
 // Buy shares
 app.post("/buy/:id", async (req, res) => {
     const playerId = Number(req.params.id);
-    const shares = Number(req.body.shares);
+    const shares = Number(req.body?.shares);
 
     if (
         !Number.isSafeInteger(playerId) ||
@@ -148,7 +178,8 @@ app.get("/portfolio", async (req, res) => {
         }, 0);
 
         const totalValue = Number(user.balance) + investedValue;
-        const profit = totalValue - 10000;
+        // Round to cents so floating-point noise doesn't show as a tiny loss
+        const profit = Math.round((totalValue - 10000) * 100) / 100;
         const returnPercent = (profit / 10000) * 100;
 
         let errorMessage = null;
@@ -165,7 +196,7 @@ app.get("/portfolio", async (req, res) => {
             holdings,
             balance: formatMoney(user.balance),
             totalValue: formatMoney(totalValue),
-            profit: formatMoney(profit),
+            profit: formatSignedMoney(profit),
             returnPercent: returnPercent.toFixed(2),
             positive: profit >= 0,
             error: errorMessage
@@ -180,7 +211,7 @@ app.get("/portfolio", async (req, res) => {
 // Sell shares
 app.post("/sell/:id", async (req, res) => {
     const playerId = Number(req.params.id);
-    const shares = Number(req.body.shares);
+    const shares = Number(req.body?.shares);
 
     if (
         !Number.isSafeInteger(playerId) ||
@@ -237,15 +268,14 @@ app.get("/history", async (req, res) => {
         return {
             ...week,
             finalValue: formatMoney(week.final_value),
-            profit: (profit >= 0 ? "+" : "-") +
-                    formatMoney(Math.abs(profit)),
+            profit: formatSignedMoney(profit),
             returnPercent: ((profit / 10000) * 100).toFixed(2),
             positive: profit >= 0
         };
     });
 
     const chartData = [...results].reverse().map(week => ({
-    label: `Week ${week.week_number}`,
+    label: `Week ${week.week_number} - ${week.season}`,
     value: Number(week.final_value)
 }));
 

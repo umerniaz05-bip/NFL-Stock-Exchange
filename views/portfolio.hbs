@@ -43,10 +43,10 @@
                 <h3>Weekly Profit / Loss</h3>
 
                 {{#if positive}}
-                    <p class="balance positive">${{profit}}</p>
+                    <p class="balance positive">{{profit}}</p>
                     <p class="positive">+{{returnPercent}}%</p>
                 {{else}}
-                    <p class="balance negative">${{profit}}</p>
+                    <p class="balance negative">{{profit}}</p>
                     <p class="negative">{{returnPercent}}%</p>
                 {{/if}}
             </div>

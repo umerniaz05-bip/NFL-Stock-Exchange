@@ -39,7 +39,14 @@
 
                 <div class="card">
                     <h3>Weekly Return</h3>
-                    <p class="positive">0.0%</p>
+
+                    {{#if returnPositive}}
+                        <p class="positive">+{{weeklyReturn}}%</p>
+                        <p class="positive">Profit: ${{weeklyProfit}}</p>
+                    {{else}}
+                        <p class="negative">{{weeklyReturn}}%</p>
+                        <p class="negative">Loss: ${{weeklyLoss}}</p>
+                    {{/if}}
                 </div>
             </div>
         </section>
@@ -120,6 +127,7 @@
                 </div>
                 {{/each}}
             </div>
+            <div id="market-pagination" class="pagination"></div>
 
             <p id="no-players" hidden>
                 No players match your search.

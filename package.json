@@ -2,8 +2,10 @@
   "name": "nfl-stock-exchange",
   "version": "1.0.0",
   "description": "A virtual stock market where users invest in NFL players based on their weekly performance.",
-  "main": "index.js",
+  "main": "app.js",
   "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {

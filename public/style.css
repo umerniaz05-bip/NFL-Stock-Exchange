@@ -225,3 +225,46 @@ section {
         width: 100%;
     }
 }
+
+/* Market pagination */
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 24px 0 36px;
+}
+
+.pagination button {
+    padding: 10px 14px;
+    background: #1e293b;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+}
+
+.pagination button:hover:not(:disabled) {
+    background: #334155;
+}
+
+.pagination button.active-page {
+    background: #4ade80;
+    color: #0f172a;
+    border-color: #4ade80;
+    font-weight: bold;
+}
+
+.pagination button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .pagination button {
+        padding: 8px 11px;
+        font-size: 12px;
+    }
+}
+

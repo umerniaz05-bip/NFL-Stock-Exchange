@@ -11,8 +11,12 @@ const playerCards = Array.from(
 
 const playerCount = document.getElementById("player-count");
 const noPlayers = document.getElementById("no-players");
+const pagination = document.getElementById("market-pagination");
 
-// Build the team dropdown from the loaded players
+const PAGE_SIZE = 20;
+let currentPage = 1;
+
+// Populate team dropdown
 const teams = [...new Set(
     playerCards.map(card => card.dataset.team)
 )].sort();
@@ -24,17 +28,16 @@ teams.forEach(team => {
     teamFilter.appendChild(option);
 });
 
-// Apply search, filters, and sorting
-function updateMarket() {
+function getMatchingPlayers() {
     const search = searchInput.value.trim().toLowerCase();
     const position = positionFilter.value;
     const team = teamFilter.value;
     const sort = sortFilter.value;
 
-    const matchingPlayers = playerCards.filter(card => {
-        const name = card.dataset.name.toLowerCase();
+    const matches = playerCards.filter(card => {
+        const matchesSearch =
+            card.dataset.name.toLowerCase().includes(search);
 
-        const matchesSearch = name.includes(search);
         const matchesPosition =
             position === "all" ||
             card.dataset.position === position;
@@ -46,7 +49,7 @@ function updateMarket() {
         return matchesSearch && matchesPosition && matchesTeam;
     });
 
-    matchingPlayers.sort((a, b) => {
+    matches.sort((a, b) => {
         const priceA = Number(a.dataset.price);
         const priceB = Number(b.dataset.price);
         const changeA = Number(a.dataset.change);
@@ -64,26 +67,90 @@ function updateMarket() {
         return playerCards.indexOf(a) - playerCards.indexOf(b);
     });
 
-    // Hide cards that don't match
+    return matches;
+}
+
+function addPageButton(label, page, disabled, active = false) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.disabled = disabled;
+
+    if (active) {
+        button.classList.add("active-page");
+    }
+
+    button.addEventListener("click", () => {
+        currentPage = page;
+        updateMarket();
+    });
+
+    pagination.appendChild(button);
+}
+
+function updateMarket() {
+    const matches = getMatchingPlayers();
+    const totalPages = Math.ceil(matches.length / PAGE_SIZE);
+
+    currentPage = Math.max(
+        1,
+        Math.min(currentPage, totalPages || 1)
+    );
+
+    const start = (currentPage - 1) * PAGE_SIZE;
+    const visiblePlayers = matches.slice(
+        start,
+        start + PAGE_SIZE
+    );
+
+    // Hide all cards, then display the current page
     playerCards.forEach(card => {
         card.hidden = true;
     });
 
-    // Show matching cards in the selected order
-    matchingPlayers.forEach(card => {
+    visiblePlayers.forEach(card => {
         card.hidden = false;
         playerList.appendChild(card);
     });
 
-    playerCount.textContent =
-        `Showing ${matchingPlayers.length} of ${playerCards.length} players`;
+    const first = matches.length ? start + 1 : 0;
+    const last = Math.min(start + PAGE_SIZE, matches.length);
 
-    noPlayers.hidden = matchingPlayers.length !== 0;
+    playerCount.textContent =
+        `Showing ${first}-${last} of ${matches.length} matching players`;
+
+    noPlayers.hidden = matches.length !== 0;
+
+    // Rebuild pagination buttons
+    pagination.innerHTML = "";
+
+    if (totalPages <= 1) return;
+
+    addPageButton("Previous", currentPage - 1, currentPage === 1);
+
+    for (let page = 1; page <= totalPages; page++) {
+        addPageButton(
+            String(page),
+            page,
+            false,
+            page === currentPage
+        );
+    }
+
+    addPageButton(
+        "Next",
+        currentPage + 1,
+        currentPage === totalPages
+    );
 }
 
-searchInput.addEventListener("input", updateMarket);
-positionFilter.addEventListener("change", updateMarket);
-teamFilter.addEventListener("change", updateMarket);
-sortFilter.addEventListener("change", updateMarket);
+// Search/filter changes return to first page
+[searchInput, positionFilter, teamFilter, sortFilter].forEach(input => {
+    input.addEventListener("input", () => {
+        currentPage = 1;
+        updateMarket();
+    });
+});
 
 updateMarket();
+
