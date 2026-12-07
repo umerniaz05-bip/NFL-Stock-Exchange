@@ -99,3 +99,43 @@ section {
         flex-direction: column;
     }
 }
+
+
+.player form {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.player input {
+    width: 65px;
+    padding: 9px;
+    border: 1px solid #475569;
+    border-radius: 5px;
+    background: #121820;
+    color: white;
+}
+
+.player button {
+    background: #4ade80;
+    color: #121820;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.player button:hover {
+    background: #22c55e;
+}
+
+.error-message {
+    background: #3b2025;
+    color: #fca5a5;
+    padding: 15px;
+    border: 1px solid #ef4444;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}

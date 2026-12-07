@@ -13,11 +13,16 @@
         <nav>
             <a href="/">Home</a>
             <a href="#market">Market</a>
-            <a href="#portfolio">Portfolio</a>
+            <a href="/portfolio">Portfolio</a>
         </nav>
     </header>
 
     <main>
+                {{#if error}}
+            <div class="error-message">
+                {{error}}
+            </div>
+        {{/if}}
         <h2>Welcome to the Market</h2>
         <p>Invest in NFL players. Build your portfolio.</p>
 
@@ -51,12 +56,17 @@
 
                 <div>
                     <h3>${{priceText}}</h3>
-
+                    <form action="/buy/{{id}}" method="POST">
+                    
                     {{#if positive}}
                         <p class="positive">{{changeText}}</p>
                     {{else}}
                         <p class="negative">{{changeText}}</p>
                     {{/if}}
+                    <form action="/buy/{{id}}" method="POST">
+                    <input type="number" name="shares" min="1" value="1" required>
+                    <button type="submit">Buy</button>
+                </form>
                 </div>
             </div>
             {{/each}}

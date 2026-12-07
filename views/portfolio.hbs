@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Portfolio - NFL Stock Exchange</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header>
+        <h1>NFL Stock Exchange</h1>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/#market">Market</a>
+            <a href="/portfolio">Portfolio</a>
+        </nav>
+    </header>
+
+    <main>
+            {{#if error}}
+        <div class="error-message">
+            {{error}}
+        </div>
+    {{/if}}
+        <h2>My Portfolio</h2>
+        <p>Track the NFL players you've invested in.</p>
+
+        
+        <div class="dashboard">
+            <div class="card">
+                <h3>Available Cash</h3>
+                <p class="balance">${{balance}}</p>
+            </div>
+
+            <div class="card">
+                <h3>Total Portfolio Value</h3>
+                <p class="balance">${{totalValue}}</p>
+            </div>
+
+            <div class="card">
+                <h3>Weekly Profit / Loss</h3>
+
+                {{#if positive}}
+                    <p class="balance positive">${{profit}}</p>
+                    <p class="positive">+{{returnPercent}}%</p>
+                {{else}}
+                    <p class="balance negative">${{profit}}</p>
+                    <p class="negative">{{returnPercent}}%</p>
+                {{/if}}
+            </div>
+        </div>
+
+
+
+
+        <section>
+            <h2>My Investments</h2>
+
+            {{#each holdings}}
+            <div class="player">
+                <div>
+                    <h3>{{name}}</h3>
+                    <p>{{team}} | {{position}}</p>
+                    <p>Shares Owned: {{shares}}</p>
+                    <p>Current Value: ${{value}}</p>
+                </div>
+
+                <div>
+                    <form action="/sell/{{id}}" method="POST">
+                        <input type="number"
+                               name="shares"
+                               min="1"
+                               max="{{shares}}"
+                               value="1"
+                               required>
+                        <button type="submit">Sell</button>
+                    </form>
+                </div>
+            </div>
+            {{else}}
+            <p>You haven't purchased any players yet.</p>
+            {{/each}}
+        </section>
+    </main>
+</body>
+</html>
