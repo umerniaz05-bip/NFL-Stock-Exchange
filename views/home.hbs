@@ -19,11 +19,12 @@
     </header>
 
     <main>
-                {{#if error}}
-            <div class="error-message">
-                {{error}}
-            </div>
+        {{#if error}}
+        <div class="error-message">
+            {{error}}
+        </div>
         {{/if}}
+
         <h2>Welcome to the Market</h2>
         <p>Invest in NFL players. Build your portfolio.</p>
 
@@ -43,42 +44,89 @@
             </div>
         </section>
 
-        
         <section id="market">
             <h2>Player Market</h2>
             <p>Browse NFL players and their stock prices.</p>
 
-            {{#each players}}
-            <div class="player">
-                <div>
-                    <h3>{{name}}</h3>
-                    <p>{{team}} | {{position}}</p>
-                </div>
+            <div class="market-controls">
+                <input
+                    type="search"
+                    id="player-search"
+                    placeholder="Search players..."
+                    aria-label="Search players"
+                >
 
-                <div>
-                    <h3>${{priceText}}</h3>
-                    <form action="/buy/{{id}}" method="POST">
-                    
-                    {{#if positive}}
-                        <p class="positive">{{changeText}}</p>
-                    {{else}}
-                        <p class="negative">{{changeText}}</p>
-                    {{/if}}
-                    <form action="/buy/{{id}}" method="POST">
-                    <input type="number" name="shares" min="1" value="1" required>
-                    <button type="submit">Buy</button>
-                </form>
+                <div class="market-filters">
+                    <select id="position-filter" aria-label="Filter by position">
+                        <option value="all">All Positions</option>
+                        <option value="QB">QB</option>
+                        <option value="RB">RB</option>
+                        <option value="WR">WR</option>
+                        <option value="TE">TE</option>
+                    </select>
+
+                    <select id="team-filter" aria-label="Filter by team">
+                        <option value="all">All Teams</option>
+                    </select>
+
+                    <select id="sort-filter" aria-label="Sort players">
+                        <option value="default">Default Order</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="change-high">Biggest Gainers</option>
+                        <option value="change-low">Biggest Losers</option>
+                        <option value="name">Name: A to Z</option>
+                    </select>
                 </div>
             </div>
-            {{/each}}
-        </section>
 
+            <p id="player-count" aria-live="polite"></p>
 
-        <section>
-            <h2>Coming Soon</h2>
-            <p>Buying and selling players, portfolio tracking,
-            and weekly performance history.</p>
+            <div id="player-list">
+                {{#each players}}
+                <div
+                    class="player market-player"
+                    data-name="{{name}}"
+                    data-team="{{team}}"
+                    data-position="{{position}}"
+                    data-price="{{price}}"
+                    data-change="{{change_percent}}"
+                >
+                    <div>
+                        <h3>{{name}}</h3>
+                        <p>{{team}} | {{position}}</p>
+                    </div>
+
+                    <div>
+                        <h3>${{priceText}}</h3>
+
+                        {{#if positive}}
+                            <p class="positive">{{changeText}}</p>
+                        {{else}}
+                            <p class="negative">{{changeText}}</p>
+                        {{/if}}
+
+                        <form action="/buy/{{id}}" method="POST">
+                            <input
+                                type="number"
+                                name="shares"
+                                min="1"
+                                value="1"
+                                required
+                            >
+                            <button type="submit">Buy</button>
+                        </form>
+                    </div>
+                </div>
+                {{/each}}
+            </div>
+
+            <p id="no-players" hidden>
+                No players match your search.
+            </p>
         </section>
     </main>
+
+    <script src="/js/market.js"></script>
 </body>
 </html>

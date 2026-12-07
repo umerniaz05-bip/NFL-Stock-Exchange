@@ -158,3 +158,70 @@ section {
         padding: 12px;
     }
 }
+
+
+/* Market search and filters */
+
+.market-controls {
+    background: #1e293b;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 20px 0;
+}
+
+#player-search {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    background: #0f172a;
+    color: white;
+    font-size: 16px;
+    box-sizing: border-box;
+}
+
+.market-filters {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.market-filters select {
+    flex: 1;
+    min-width: 140px;
+    padding: 10px;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    background: #0f172a;
+    color: white;
+    font-size: 14px;
+}
+
+#player-count {
+    color: #94a3b8;
+    margin: 15px 0;
+    font-size: 14px;
+}
+
+#no-players {
+    color: #94a3b8;
+    text-align: center;
+    padding: 30px;
+}
+
+/* Ensure filtered cards stay hidden */
+.market-player[hidden],
+#no-players[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 600px) {
+    .market-filters {
+        flex-direction: column;
+    }
+
+    .market-filters select {
+        width: 100%;
+    }
+}
