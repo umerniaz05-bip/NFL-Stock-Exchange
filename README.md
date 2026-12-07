@@ -1,66 +1,236 @@
-# NFL-Stock-Exchange
-A virtual stock market where users invest in NFL players based on their weekly performance.
+# NFL Stock Exchange
 
-**The NFL statistics are real. The stock prices are simulated.** Each week, real
-player stats from [nflverse](https://github.com/nflverse/nflverse-data/releases/tag/stats_player)
-are turned into price changes by a simple formula (see `lib/pricing.js`).
+## [Live Website](YOUR_RENDER_URL_HERE) | [Demo Video](YOUR_VIDEO_URL_HERE)
 
-## Setup
+A virtual NFL stock market powered by real NFL player statistics.
+
+---
+
+NFL Stock Exchange is a full-stack web application where users can create accounts, receive **$10,000 in virtual cash**, buy and sell shares of NFL players, and track their portfolios.
+
+Player stock prices change each week based on **real NFL performances**, combining football analytics with a simulated stock market so users can make investment decisions based on how players actually play.
+
+The NFL statistics are real. The stock prices are simulated and have no real monetary value.
+
+---
+
+## Features
+
+### User Accounts
+- Create an account using email and password.
+- Log in and log out securely.
+- Every new user starts with **$10,000 in virtual money**.
+- Each user has a separate portfolio that is saved in the database.
+
+### NFL Player Market
+- Browse **100 NFL players** from across the league.
+- View current stock prices and weekly percentage changes.
+- Search for players by name.
+- Filter by position (QB, RB, WR, TE) and NFL team.
+- Sort by price, biggest gainers, biggest losers, or player name.
+- Browse players using pagination.
+
+### Virtual Stock Trading
+- Buy and sell shares of NFL players.
+- Track cash balance, holdings, and portfolio value.
+- Calculate profit/loss and percentage returns.
+- Prevent purchases with insufficient funds and sales of shares users don't own.
+- Save transactions and holdings in Supabase.
+
+### Real NFL Statistics
+- Retrieve actual weekly NFL player statistics from **[nflverse](https://github.com/nflverse/nflverse-data)**.
+- Use passing, rushing, receiving, touchdown, and other performance statistics.
+- Match player statistics to database records using official NFL player IDs.
+- Handle bye weeks, inactive players, and missing data.
+- Use only completed NFL weeks to update stock prices.
+
+### Performance-Based Stock Pricing
+NFL Stock Exchange uses a custom pricing algorithm to simulate changes in player stock values.
+
+- Each position has a different performance-based scoring formula.
+- Weekly performance is compared with an expected score for that position.
+- Strong performances increase stock value; poor performances decrease it.
+- Weekly price changes are limited to **±10%**.
+- Player prices cannot fall below **$1**.
+
+### Data Visualization
+- Interactive player stock-price history charts using Chart.js.
+- Weekly player performance statistics.
+- Portfolio performance history.
+- Historical stock prices stored in Supabase.
+
+---
+
+## Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Node.js | Server-side JavaScript |
+| Express.js | Backend routes and web server |
+| Handlebars | Dynamic HTML templates |
+| HTML, CSS, JavaScript | Frontend interface |
+| Supabase PostgreSQL | Database and persistent storage |
+| Supabase Auth | User authentication |
+| Chart.js | Interactive data visualizations |
+| nflverse | Real NFL player statistics |
+| Git & GitHub | Version control |
+| Render | Cloud deployment |
+
+---
+
+## How It Works
+
+1. Users register and receive **$10,000** in virtual cash.
+2. Users browse the NFL player stock market.
+3. Users purchase shares of players they believe will perform well.
+4. The application retrieves actual weekly statistics from nflverse.
+5. The pricing algorithm calculates simulated stock-price changes based on performance.
+6. The updated stock prices affect the value of users' holdings.
+7. Users can sell shares, track returns, and review historical performance.
+
+Market updates are currently run manually after the relevant NFL week's data becomes available.
+
+---
+
+## Installation and Setup
+
+### Prerequisites
+- [Node.js](https://nodejs.org/) 20 or later
+- npm
+- A [Supabase](https://supabase.com/) project
+
+### 1. Clone the repository
+```bash
+git clone https://github.com/umerniaz05-bip/NFL-Stock-Exchange.git
+cd NFL-Stock-Exchange
+```
+
+### 2. Install dependencies
 ```bash
 npm install
-# .env needs SUPABASE_URL, SUPABASE_SECRET_KEY and SESSION_SECRET
-#   SESSION_SECRET: 32+ random characters, e.g. `openssl rand -hex 32`
-npm start            # http://localhost:3000
 ```
 
-## User accounts
-- Sign up / log in with email and password (Supabase Auth). New accounts get **$10,000**.
-- The server keeps a signed, HTTP-only session cookie (7 days) holding only the
-  Supabase user id. Every trade, portfolio and history query uses that id;
-  a user id sent by the browser is never trusted.
-- `trade_player`, `finish_week` and `apply_market_update` can only be run with
-  the server's secret key. Row Level Security limits normal users to reading
-  their own rows.
-- The original demo user (id 1) and its history are kept but have no login.
+### 3. Configure environment variables
+Create a `.env` file in the project root:
 
-## Deploying to Render
-- Build command `npm install`, start command `npm start`.
-- Environment variables: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SESSION_SECRET`, `NODE_ENV=production`.
-- Run SQL migrations 001-003 in Supabase first. Weekly market updates are run
-  manually from your own computer (`npm run market:update`), never by the web app.
+```env
+SUPABASE_URL=your_supabase_project_url
+SUPABASE_SECRET_KEY=your_supabase_server_secret_key
+SESSION_SECRET=your_random_session_secret
+```
 
-## Real NFL data
-| What | Where it comes from |
-|---|---|
-| Weekly player stats | nflverse `stats_player_week_<season>.csv.gz` |
-| Final scores (is the week finished?) | nflverse `nfldata/data/games.csv` |
-| Official player ids (`gsis_id`) | nflverse `players.csv` |
+Generate a strong `SESSION_SECRET` (at least 32 characters) with:
 
-Players are matched by official NFL id, not by name (`lib/matching.js`).
-
-## Pricing (simulated)
-1. Real stats become "performance points" with a formula per position (QB, RB, WR, TE).
-2. Points are compared with a typical weekly score (par): QB 18, RB 12, WR 12, TE 9.
-3. Price change = `(points - par) / par * 10%`, capped at **±10% per week**; prices never go below $1.
-4. Bye week, injury or inactive (no stats): **price unchanged**. Stats are never invented.
-
-## Weekly market update (manual)
 ```bash
-npm run market:update -- --dry-run   # preview, saves nothing
-npm run market:update                # apply every new COMPLETED week
+openssl rand -hex 32
 ```
-- Only weeks where every game is final and in the stats file are applied.
-- Each week is saved in one database transaction (`apply_market_update`).
-- A week can never be applied twice.
-- Never runs automatically, and is separate from the weekly portfolio reset.
 
-## First-time activation
-1. Supabase SQL Editor: run `sql/migrations/001_real_nfl_stats.sql`, `002_player_ids.sql`, then `003_user_accounts.sql`.
-2. Optional: run `sql/tests/4_market_update_test_rollback.sql` (changes nothing), then `ROLLBACK;`.
-3. `npm run market:update -- --dry-run`, then `npm run market:update`.
+Never commit `.env` or expose secret keys in frontend code.
 
-## Tests
+### 4. Set up the database
+Run the SQL migrations in `sql/migrations/` in the Supabase SQL Editor, **in order**:
+
+1. `001_real_nfl_stats.sql`
+2. `002_player_ids.sql`
+3. `003_user_accounts.sql`
+
+### 5. Start the application
 ```bash
-npm test             # unit tests (no network, no database)
-npm run test:live    # downloads real nflverse data, reads Supabase (never writes)
+npm start
 ```
+
+Then open **http://localhost:3000**.
+
+### 6. Update NFL stock prices
+Preview the changes without modifying the database:
+
+```bash
+npm run market:update -- --dry-run
+```
+
+Apply the latest eligible weekly updates:
+
+```bash
+npm run market:update
+```
+
+The application only applies **completed, previously unprocessed** weeks.
+
+---
+
+## Testing
+
+The project includes automated tests for its main functionality, including:
+
+- NFL player statistics processing and player matching.
+- Performance-based pricing calculations.
+- User authentication and portfolio separation.
+- Stock trading and transaction validation.
+- Weekly market updates.
+- Chart data and page rendering.
+
+Run application tests:
+
+```bash
+npm test
+```
+
+Run live NFL data integration tests:
+
+```bash
+npm run test:live
+```
+
+SQL rollback tests are also available in `sql/tests/` to validate database operations without permanently changing portfolio data.
+
+---
+
+## Project Structure
+
+```text
+NFL-Stock-Exchange/
+├── app.js              # Express server and routes
+├── database.js         # Supabase client
+├── lib/                # Auth, pricing, player matching, nflverse data
+├── scripts/            # Market update and player-matching commands
+├── public/
+│   ├── js/             # Market filters and Chart.js charts
+│   └── style.css
+├── views/
+│   ├── partials/       # Shared header and data-source notice
+│   └── *.hbs           # Page templates
+├── sql/
+│   ├── migrations/     # Database setup (run in order)
+│   └── tests/          # Rollback-only SQL tests
+├── test/               # Automated tests
+├── package.json
+└── README.md
+```
+
+---
+
+## Demonstration Video
+
+**Video coming soon.**
+
+This section will contain a walkthrough demonstrating user registration, player searching, buying and selling shares, portfolio tracking, real NFL statistics, and stock-price history charts.
+
+---
+
+## Future Improvements
+
+- Automatic weekly stock-price updates.
+- More advanced player-performance prediction models.
+- Portfolio leaderboards.
+- Expanded player statistics and analytics.
+- Additional trading features and market insights.
+
+---
+
+## Disclaimer
+
+NFL Stock Exchange is an educational project and is **not affiliated with the NFL or its teams**. Player statistics are sourced from [nflverse](https://github.com/nflverse/nflverse-data). All stock prices, transactions, profits, and balances are simulated and do not represent real financial assets.
+
+---
+
+**Developed as a full-stack web development final project.**
