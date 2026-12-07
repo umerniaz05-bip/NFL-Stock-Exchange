@@ -27,7 +27,7 @@
             <div class="dashboard">
                 <div class="card">
                     <h3>Weekly Balance</h3>
-                    <p class="balance">$10,000</p>
+                    <p class="balance">${{balance}}</p>
                 </div>
 
                 <div class="card">
@@ -37,43 +37,31 @@
             </div>
         </section>
 
+        
         <section id="market">
             <h2>Player Market</h2>
-            <p>Example player prices for the initial design.</p>
+            <p>Browse NFL players and their stock prices.</p>
 
+            {{#each players}}
             <div class="player">
                 <div>
-                    <h3>Lamar Jackson</h3>
-                    <p>BAL | QB</p>
+                    <h3>{{name}}</h3>
+                    <p>{{team}} | {{position}}</p>
                 </div>
-                <div>
-                    <h3>$87.40</h3>
-                    <p class="positive">+6.2%</p>
-                </div>
-            </div>
 
-            <div class="player">
                 <div>
-                    <h3>Ja'Marr Chase</h3>
-                    <p>CIN | WR</p>
-                </div>
-                <div>
-                    <h3>$74.10</h3>
-                    <p class="positive">+3.8%</p>
-                </div>
-            </div>
+                    <h3>${{priceText}}</h3>
 
-            <div class="player">
-                <div>
-                    <h3>Patrick Mahomes</h3>
-                    <p>KC | QB</p>
-                </div>
-                <div>
-                    <h3>$93.20</h3>
-                    <p class="negative">-1.4%</p>
+                    {{#if positive}}
+                        <p class="positive">{{changeText}}</p>
+                    {{else}}
+                        <p class="negative">{{changeText}}</p>
+                    {{/if}}
                 </div>
             </div>
+            {{/each}}
         </section>
+
 
         <section>
             <h2>Coming Soon</h2>
