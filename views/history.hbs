@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>Weekly History - NFL Stock Exchange</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header>
+        <h1>NFL Stock Exchange</h1>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/#market">Market</a>
+            <a href="/portfolio">Portfolio</a>
+            <a href="/history">History</a>
+        </nav>
+    </header>
+
+    <main>
+        <h2>Weekly Performance History</h2>
+        <p>See how your investments performed each week.</p>
+
+            <section class="chart-section">
+                <h2>Portfolio Performance</h2>
+
+                <div class="chart-container">
+                    <canvas id="weeklyChart"></canvas>
+                </div>
+            </section>
+
+        {{#each results}}
+        <div class="player">
+            <div>
+                <h3>Week {{week_number}} - {{season}}</h3>
+                <p>Final Value: ${{finalValue}}</p>
+            </div>
+
+            <div>
+                {{#if positive}}
+                    <h3 class="positive">${{profit}}</h3>
+                {{else}}
+                    <h3 class="negative">${{profit}}</h3>
+                {{/if}}
+
+                <p>{{returnPercent}}%</p>
+            </div>
+        </div>
+        {{else}}
+        <p>No completed weeks yet.</p>
+        {{/each}}
+    </main>
+
+<script id="weekly-data" type="application/json">{{{chartData}}}</script>
+<script src="/js/chart.umd.js"></script>
+<script src="/js/history-chart.js"></script>
+
+</body>
+</html>

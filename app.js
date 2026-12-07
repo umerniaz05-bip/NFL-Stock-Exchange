@@ -217,6 +217,47 @@ app.post("/sell/:id", async (req, res) => {
 });
 
 // Start the server
+
+app.get("/history", async (req, res) => {
+    const { data, error } = await supabase
+        .from("weekly_results")
+        .select("*")
+        .eq("user_id", USER_ID)
+        .order("season", { ascending: false })
+        .order("week_number", { ascending: false });
+
+    if (error) {
+        console.error("History error:", error.message);
+        return res.status(500).send("Unable to load history");
+    }
+
+    const results = data.map(week => {
+        const profit = Number(week.profit_loss);
+
+        return {
+            ...week,
+            finalValue: formatMoney(week.final_value),
+            profit: (profit >= 0 ? "+" : "-") +
+                    formatMoney(Math.abs(profit)),
+            returnPercent: ((profit / 10000) * 100).toFixed(2),
+            positive: profit >= 0
+        };
+    });
+
+    const chartData = [...results].reverse().map(week => ({
+    label: `Week ${week.week_number}`,
+    value: Number(week.final_value)
+}));
+
+res.render("history", {
+    results,
+    chartData: JSON.stringify(chartData)
+        .replace(/</g, "\\u003c")
+        .replace(/>/g, "\\u003e")
+        .replace(/&/g, "\\u0026")
+});
+});
+
 app.listen(PORT, () => {
     console.log(`NFL Stock Exchange running on port ${PORT}`);
 });
